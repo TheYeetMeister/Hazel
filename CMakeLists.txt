@@ -17,8 +17,8 @@ set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# staticruntime setting
-set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+# DDL runtime
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL")
 
 # Configure default build types (single-config generators)
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
@@ -74,8 +74,9 @@ file(GLOB_RECURSE HAZEL_SOURCES CONFIGURE_DEPENDS
 	"${CMAKE_CURRENT_SOURCE_DIR}/${ENGINE_PROJECT_NAME}/src/*.cpp"
 )
 
-# Create Hazel shared library
 add_library(Hazel SHARED ${HAZEL_SOURCES})
+
+# Create Hazel shared library
 source_group(TREE "${CMAKE_CURRENT_SOURCE_DIR}/Hazel/src" PREFIX "src" FILES ${HAZEL_SOURCES})
 
 # Precompiled Headers
@@ -126,7 +127,9 @@ file(GLOB_RECURSE SANDBOX_SOURCES CONFIGURE_DEPENDS
 	"${CMAKE_CURRENT_SOURCE_DIR}/${SANDBOX_NAME}/src/*.h"
 	"${CMAKE_CURRENT_SOURCE_DIR}/${SANDBOX_NAME}/src/*.cpp"
 )
+
 add_executable(Sandbox ${SANDBOX_SOURCES})
+
 source_group(TREE "${CMAKE_CURRENT_SOURCE_DIR}/Sandbox/src" PREFIX "src" FILES ${SANDBOX_SOURCES})
 
 # Optimize/symbols for version releases
