@@ -9,7 +9,7 @@ set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 # ==========================
 #	Workspace/root setup
 # ==========================
-project(Hazel LANGUAGES CXX)
+project(Hazel LANGUAGES C CXX)
 
 set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 
@@ -68,6 +68,22 @@ CPMAddPackage(
 )
 set_target_properties(glfw PROPERTIES FOLDER "Dependencies")
 
+CPMAddPackage(
+		NAME glad
+		SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/${ENGINE_PROJECT_NAME}/vendor/GLAD"
+		DOWNLOAD_ONLY YES
+)
+
+add_library(glad STATIC
+	"${glad_SOURCE_DIR}/src/glad.c"
+)
+
+target_include_directories(glad PUBLIC
+	"${glad_SOURCE_DIR}/include"
+)
+
+set_target_properties(glad PROPERTIES FOLDER "Dependencies")
+
 # Set up
 file(GLOB_RECURSE HAZEL_SOURCES CONFIGURE_DEPENDS
 	"${CMAKE_CURRENT_SOURCE_DIR}/${ENGINE_PROJECT_NAME}/src/*.h"
@@ -107,7 +123,12 @@ find_package(OpenGL REQUIRED)
 target_link_libraries(Hazel PUBLIC 
 	spdlog::spdlog
 	glfw
+	glad
 	OpenGL::GL
+)
+
+target_compile_definitions(Hazel PUBLIC
+	GLFW_INCLUDE_NONE
 )
 
 # Version config mapping
