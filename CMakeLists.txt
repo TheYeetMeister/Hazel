@@ -74,6 +74,12 @@ CPMAddPackage(
 		DOWNLOAD_ONLY YES
 )
 
+CPMAddPackage(
+	NAME imgui
+	SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/${ENGINE_PROJECT_NAME}/vendor/imgui"
+)
+set_target_properties(imgui PROPERTIES FOLDER "Dependencies")
+
 add_library(glad STATIC
 	"${glad_SOURCE_DIR}/src/glad.c"
 )
