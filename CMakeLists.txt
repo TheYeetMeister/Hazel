@@ -74,12 +74,6 @@ CPMAddPackage(
 		DOWNLOAD_ONLY YES
 )
 
-CPMAddPackage(
-	NAME imgui
-	SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/${ENGINE_PROJECT_NAME}/vendor/imgui"
-)
-set_target_properties(imgui PROPERTIES FOLDER "Dependencies")
-
 add_library(glad STATIC
 	"${glad_SOURCE_DIR}/src/glad.c"
 )
@@ -90,6 +84,12 @@ target_include_directories(glad PUBLIC
 
 set_target_properties(glad PROPERTIES FOLDER "Dependencies")
 
+CPMAddPackage(
+	NAME imgui
+	SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/${ENGINE_PROJECT_NAME}/vendor/imgui"
+	DOWNLOAD_ONLY YES
+)
+
 # Set up
 file(GLOB_RECURSE HAZEL_SOURCES CONFIGURE_DEPENDS
 	"${CMAKE_CURRENT_SOURCE_DIR}/${ENGINE_PROJECT_NAME}/src/*.h"
@@ -97,6 +97,27 @@ file(GLOB_RECURSE HAZEL_SOURCES CONFIGURE_DEPENDS
 )
 
 add_library(Hazel SHARED ${HAZEL_SOURCES})
+
+target_sources(Hazel PRIVATE
+	"${imgui_SOURCE_DIR}/imgui.cpp"
+	"${imgui_SOURCE_DIR}/imgui_demo.cpp"
+	"${imgui_SOURCE_DIR}/imgui_draw.cpp"
+	"${imgui_SOURCE_DIR}/imgui_tables.cpp"
+	"${imgui_SOURCE_DIR}/imgui_widgets.cpp"
+)
+
+set_source_files_properties(
+	"${imgui_SOURCE_DIR}/imgui.cpp"
+	"${imgui_SOURCE_DIR}/imgui_demo.cpp"
+	"${imgui_SOURCE_DIR}/imgui_draw.cpp"
+	"${imgui_SOURCE_DIR}/imgui_tables.cpp"
+	"${imgui_SOURCE_DIR}/imgui_widgets.cpp"
+	PROPERTIES SKIP_PRECOMPILE_HEADERS ON
+)
+
+target_include_directories(Hazel PUBLIC
+	"${imgui_SOURCE_DIR}"
+)
 
 # Create Hazel shared library
 source_group(TREE "${CMAKE_CURRENT_SOURCE_DIR}/Hazel/src" PREFIX "src" FILES ${HAZEL_SOURCES})
