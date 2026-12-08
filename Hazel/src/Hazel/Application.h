@@ -20,13 +20,18 @@ namespace Hazel {
 		void OnEvent(Event& e);
 
 		void pushLayer(Layer* layer);
-		void pushOverLay(Layer* layer);
+		void pushOverlay(Layer* layer);
+
+		inline static Application& get() { return *s_Instance; }
+		inline Window& getWindow() { return *m_Window; }
 	private:
 		bool OnWindowClose(WindowCloseEvent& e);
 
 		std::unique_ptr<Window> m_Window;
 		bool m_Running = true;
 		LayerStack m_LayerStack;
+
+		static Application* s_Instance;
 	};
 
 	Application* CreateApplication();
