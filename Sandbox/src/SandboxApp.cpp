@@ -25,7 +25,7 @@ class Sandbox : public Hazel::Application
 public:
 	Sandbox()
 	{
-		pushLayer(new Hazel::ImGuiLayer());
+		pushLayer(new Hazel::ImGuiLayer(std::make_unique<Hazel::GlfwClipboard>()));
 		pushLayer(new ExampleLayer());
 	}
 

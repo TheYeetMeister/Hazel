@@ -10,8 +10,8 @@
 #include <glad/glad.h>
 
 namespace Hazel {
-	ImGuiLayer::ImGuiLayer()
-		:Layer("ImGuiLayer")
+	ImGuiLayer::ImGuiLayer(std::unique_ptr<Clipboard> clipboard)
+		:Layer("ImGuiLayer"), m_Clipboard(std::move(clipboard))
 	{
 	}
 
@@ -21,13 +21,12 @@ namespace Hazel {
 
 	void ImGuiLayer::onAttach()
 	{
-		ImGui::CreateContext();
+        ImGui::CreateContext();
 		ImGui::StyleColorsDark();
 
 		ImGuiIO& io = ImGui::GetIO();
 		io.BackendFlags |= ImGuiBackendFlags_HasMouseCursors;
 		io.BackendFlags |= ImGuiBackendFlags_HasSetMousePos;
-
 
 		ImGui_ImplOpenGL3_Init("#version 410");
 	}
@@ -198,6 +197,19 @@ namespace Hazel {
         }
     }
 
+    void ImGuiLayer::updateModifiers() {
+        GLFWwindow* w = glfwGetCurrentContext();
+        auto down = [w](int l, int r) {
+            return glfwGetKey(w, l) == GLFW_PRESS || glfwGetKey(w, r) == GLFW_PRESS;
+            };
+
+        ImGuiIO& io = ImGui::GetIO();
+        io.AddKeyEvent(ImGuiMod_Ctrl, down(GLFW_KEY_LEFT_CONTROL, GLFW_KEY_RIGHT_CONTROL));
+        io.AddKeyEvent(ImGuiMod_Alt, down(GLFW_KEY_LEFT_ALT, GLFW_KEY_RIGHT_ALT));
+        io.AddKeyEvent(ImGuiMod_Shift, down(GLFW_KEY_LEFT_SHIFT, GLFW_KEY_RIGHT_SHIFT));
+        io.AddKeyEvent(ImGuiMod_Super, down(GLFW_KEY_LEFT_SUPER, GLFW_KEY_RIGHT_SUPER));
+    }
+
 	bool ImGuiLayer::onMouseClickEvent(MouseButtonPressedEvent& event)
 	{
 		ImGuiIO& io = ImGui::GetIO();
@@ -234,6 +246,7 @@ namespace Hazel {
 	{
 		ImGuiIO& io = ImGui::GetIO();
 		io.AddKeyEvent(ImGui_ImplGlfw_KeyToImGuiKey(event.GetKeyCode()), true);
+        updateModifiers();
 
 		return false;
 	}
@@ -242,6 +255,8 @@ namespace Hazel {
 	{
 		ImGuiIO& io = ImGui::GetIO();
 		io.AddKeyEvent(ImGui_ImplGlfw_KeyToImGuiKey(event.GetKeyCode()), false);
+        updateModifiers();
+
 		return false;
 	}
 
@@ -257,7 +272,7 @@ namespace Hazel {
 	bool ImGuiLayer::onWindowResizeEvent(WindowResizeEvent& event)
 	{
 		ImGuiIO& io = ImGui::GetIO();
-		io.DisplaySize = ImVec2(event.GetHeight(), event.GetWidth());
+		io.DisplaySize = ImVec2(event.GetWidth(), event.GetHeight());
 		io.DisplayFramebufferScale = ImVec2(1.0f, 1.0f);
 		glViewport(0, 0, event.GetWidth(), event.GetHeight());
 		return false;
